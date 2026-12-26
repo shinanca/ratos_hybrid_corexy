@@ -23,19 +23,23 @@ class RatOSHybridCoreXYKinematics:
         for s in self.rails[0].get_steppers():
             self.rails[1].get_endstops()[0][0].add_stepper(s)
         if self.inverted == False:
-            self.rails[0].steppers[0].setup_itersolve('corexy_stepper_alloc', b'-')
+            self.rails[0].steppers[0].setup_itersolve(
+                'cartesian_stepper_alloc', 1., -1., 0.)
             if len(self.rails[0].steppers)==2:
-                self.rails[0].steppers[1].setup_itersolve('corexy_stepper_alloc', b'+')
+                self.rails[0].steppers[1].setup_itersolve(
+                    'cartesian_stepper_alloc', 1., 1., 0.)
             if len(self.rails[0].steppers)>2:
                 raise self.error("Unexpected stepper configuration")
         else:
-            self.rails[0].steppers[0].setup_itersolve('corexy_stepper_alloc', b'+')
+            self.rails[0].steppers[0].setup_itersolve(
+                'cartesian_stepper_alloc', 1., 1., 0.)
             if len(self.rails[0].steppers)==2:
-                self.rails[0].steppers[1].setup_itersolve('corexy_stepper_alloc', b'-')
+                self.rails[0].steppers[1].setup_itersolve(
+                    'cartesian_stepper_alloc', 1., -1., 0.)
             if len(self.rails[0].steppers)>2:
                 raise self.error("Unexpected stepper configuration")
-        self.rails[1].setup_itersolve('cartesian_stepper_alloc', b'y')
-        self.rails[2].setup_itersolve('cartesian_stepper_alloc', b'z')
+        self.rails[1].setup_itersolve('cartesian_stepper_alloc', 0., 1., 0.)
+        self.rails[2].setup_itersolve('cartesian_stepper_alloc', 0., 0., 1.)
         ranges = [r.get_range() for r in self.rails]
         self.axes_min = toolhead.Coord([r[0] for r in ranges])
         self.axes_max = toolhead.Coord([r[1] for r in ranges])
@@ -49,20 +53,25 @@ class RatOSHybridCoreXYKinematics:
             for s in self.rails[3].get_steppers():
                 self.rails[1].get_endstops()[0][0].add_stepper(s)
             if self.inverted == False:
-                self.rails[3].steppers[0].setup_itersolve('corexy_stepper_alloc', b'+')
+                self.rails[3].steppers[0].setup_itersolve(
+                    'cartesian_stepper_alloc', 1., 1., 0.)
                 if len(self.rails[3].steppers)==2:
-                    self.rails[3].steppers[1].setup_itersolve('corexy_stepper_alloc', b'-')
+                    self.rails[3].steppers[1].setup_itersolve(
+                        'cartesian_stepper_alloc', 1., -1., 0.)
                 if len(self.rails[3].steppers)>2:
                     raise self.error("Unexpected stepper configuration")
             else:
-                self.rails[3].steppers[0].setup_itersolve('corexy_stepper_alloc', b'-')
+                self.rails[3].steppers[0].setup_itersolve(
+                    'cartesian_stepper_alloc', 1., -1., 0.)
                 if len(self.rails[3].steppers)==2:
-                    self.rails[3].steppers[1].setup_itersolve('corexy_stepper_alloc', b'+')
+                    self.rails[3].steppers[1].setup_itersolve(
+                        'cartesian_stepper_alloc', 1., 1., 0.)
                 if len(self.rails[3].steppers)>2:
                     raise self.error("Unexpected stepper configuration")
             self.dc_module = idex_modes.DualCarriages(
                     self.printer, [self.rails[0]], [self.rails[3]], axes=[0],
-                    safe_dist=dc_config.getfloat('safe_distance', None, minval=0.))
+                    safe_dist=[dc_config.getfloat(
+                        'safe_distance', None, minval=0.)])
         for s in self.get_steppers():
             s.set_trapq(toolhead.get_trapq())
         # Setup boundary checks
